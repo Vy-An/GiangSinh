@@ -1574,10 +1574,10 @@
             const frameW = (mesh && mesh.userData && mesh.userData.frameW) ? mesh.userData.frameW : 1.4;
             const frameH = (mesh && mesh.userData && mesh.userData.frameH) ? mesh.userData.frameH : 1.4;
             const isMobile = window.innerWidth < 768;
-            const maxW = vWidth * (isMobile ? 0.78 : 0.62);
-            const maxH = vHeight * (isMobile ? 0.48 : 0.68);
+            const maxW = vWidth * (isMobile ? 0.74 : 0.62);
+            const maxH = vHeight * (isMobile ? 0.46 : 0.68);
             const scale = Math.min(4.5, maxW / frameW, maxH / frameH);
-            const targetY = isMobile ? 1.0 : 2.0;
+            const targetY = isMobile ? 1.1 : 2.0;
             return {
                 scale,
                 worldPos: new THREE.Vector3(0, targetY, focusZ)
@@ -1699,6 +1699,7 @@
             constructor(mesh, type, isDust = false) {
                 this.mesh = mesh; this.type = type; this.isDust = isDust;
                 this.posTree = new THREE.Vector3(); this.posScatter = new THREE.Vector3();
+                this.focusWorldPos = null;
                 this.baseScale = mesh.scale.x; 
                 const speedMult = (type === 'PHOTO') ? 0.3 : 2.0;
                 this.spinSpeed = new THREE.Vector3((Math.random()-0.5)*speedMult, (Math.random()-0.5)*speedMult, (Math.random()-0.5)*speedMult);
@@ -1730,34 +1731,41 @@
                 const isFocusedTarget = (mode === 'FOCUS' && this.mesh === focusTargetMesh);
                 const focusPose = isFocusedTarget ? getResponsiveFocusPose(this.mesh) : null;
                 let target = (mode === 'SCATTER') ? this.posScatter : this.posTree;
-                if (mode === 'FOCUS') {
-                    if (isFocusedTarget) {
-                        const desiredWorldPos = focusPose.worldPos;
-                        const invMatrix = new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();
-                        target = desiredWorldPos.applyMatrix4(invMatrix);
-                    } else {
+                if (isFocusedTarget) {
+                    if (!this.focusWorldPos) {
+                        this.focusWorldPos = new THREE.Vector3();
+                        this.mesh.getWorldPosition(this.focusWorldPos);
+                    }
+                    this.focusWorldPos.lerp(focusPose.worldPos, Math.min(1, 7.0 * dt));
+                    const invMatrix = new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();
+                    this.mesh.position.copy(this.focusWorldPos.clone().applyMatrix4(invMatrix));
+                    this.mesh.updateMatrixWorld();
+                    this.mesh.lookAt(camera.position);
+                } else {
+                    this.focusWorldPos = null;
+                    if (mode === 'FOCUS') {
                         target = keepTreeInFocus ? this.posTree : this.posScatter;
                     }
+                    this.mesh.position.lerp(target, 2.0 * dt);
                 }
-                const lerpSpeed = isFocusedTarget ? 5.0 : 2.0; 
-                this.mesh.position.lerp(target, lerpSpeed * dt);
 
                 // Logic xoay dựa trên chế độ
-                if (mode === 'SCATTER') {
-                    this.mesh.rotation.x += this.spinSpeed.x * dt;
-                    this.mesh.rotation.y += this.spinSpeed.y * dt;
-                    this.mesh.rotation.z += this.spinSpeed.z * dt; 
-                } else if (mode === 'TREE' || (keepTreeInFocus && !isFocusedTarget)) {
-                    if (this.type === 'PHOTO') {
-                        this.mesh.lookAt(0, this.mesh.position.y, 0);
-                        this.mesh.rotateY(Math.PI);
-                    } else {
-                        this.mesh.rotation.x = THREE.MathUtils.lerp(this.mesh.rotation.x, 0, dt);
-                        this.mesh.rotation.z = THREE.MathUtils.lerp(this.mesh.rotation.z, 0, dt);
-                        this.mesh.rotation.y += 0.5 * dt; 
+                if (!isFocusedTarget) {
+                    if (mode === 'SCATTER') {
+                        this.mesh.rotation.x += this.spinSpeed.x * dt;
+                        this.mesh.rotation.y += this.spinSpeed.y * dt;
+                        this.mesh.rotation.z += this.spinSpeed.z * dt; 
+                    } else if (mode === 'TREE' || keepTreeInFocus) {
+                        if (this.type === 'PHOTO') {
+                            this.mesh.lookAt(0, this.mesh.position.y, 0);
+                            this.mesh.rotateY(Math.PI);
+                        } else {
+                            this.mesh.rotation.x = THREE.MathUtils.lerp(this.mesh.rotation.x, 0, dt);
+                            this.mesh.rotation.z = THREE.MathUtils.lerp(this.mesh.rotation.z, 0, dt);
+                            this.mesh.rotation.y += 0.5 * dt; 
+                        }
                     }
                 }
-                if (isFocusedTarget) this.mesh.lookAt(camera.position); 
 
                 let s = this.baseScale;
                 if (this.isDust) {
@@ -1899,9 +1907,9 @@
         const CHRISTMAS_CARDS = [
             {
                 eyebrow: '✦ MERRY CHRISTMAS ✦',
-                title: 'Giáng Sinh An Lành',
-                message: 'Chúc bạn một mùa Noel thật ấm áp, lòng luôn bình yên giữa những ngày đông se lạnh, và mọi điều dịu dàng nhất sẽ ghé thăm.',
-                footer: 'An Lành • Bình Yên • Hạnh Phúc',
+                title: 'Giáng Sinh Vui Vẻ',
+                message: 'Noel tới rồi, chúc bạn ăn ngon, ngủ kỹ, luôn vui vẻ và bớt giận dỗi lại một chút nha.',
+                footer: 'Vui Vẻ • Thoải Mái • An Lành',
                 bgStops: ['#0b1d3a', '#071226', '#030812'],
                 accent: '#f6d379',
                 softAccent: 'rgba(246, 211, 121, 0.28)',
@@ -1909,19 +1917,19 @@
             },
             {
                 eyebrow: '✦ WARM WISHES ✦',
-                title: 'Mùa Đông Ấm Áp',
-                message: 'Mong tiếng chuông Giáng Sinh mang đến thật nhiều nụ cười, sức khỏe dồi dào và những khoảnh khắc ngọt ngào bên người thương yêu.',
-                footer: 'Ấm Áp • Yêu Thương • Trọn Vẹn',
+                title: 'Merry Christmas',
+                message: 'Chúc bạn một mùa Giáng Sinh thật chill, sức khỏe tốt, mọi việc suôn sẻ và gặp thật nhiều chuyện vui.',
+                footer: 'Bình An • May Mắn • Hạnh Phúc',
                 bgStops: ['#4a0e1b', '#2b0710', '#140307'],
                 accent: '#ffdf8e',
                 softAccent: 'rgba(255, 223, 142, 0.28)',
                 icon: '★'
             },
             {
-                eyebrow: '✦ PEACE & JOY ✦',
-                title: 'Merry Christmas',
-                message: 'Chúc mọi ước nguyện dưới ánh sao đêm nay đều trở thành hiện thực, mở ra một năm mới rực rỡ, hạnh phúc và trọn vẹn bình an.',
-                footer: 'Hy Vọng • Rực Rỡ • Bình An',
+                eyebrow: '✦ NOEL AN LÀNH ✦',
+                title: 'Noel An Lành',
+                message: 'Chúc gấu nhỏ hay giận một giáng sinh an lành và bớt bắt nạt tui lại!',
+                footer: 'Gấu Nhỏ • Vui Vẻ • An Lành',
                 bgStops: ['#0c2f24', '#061d16', '#020d0a'],
                 accent: '#f5d47a',
                 softAccent: 'rgba(245, 212, 122, 0.28)',
@@ -2449,6 +2457,7 @@
             // Áp dụng rotation cho nhóm chính
             mainGroup.rotation.y = STATE.rotation.y;
             mainGroup.rotation.x = STATE.rotation.x;
+            mainGroup.updateMatrixWorld(true);
 
             // Giảm bloom & phơi sáng mượt mà khi xem ảnh/thiệp (FOCUS) để không bị lóe sáng
             const isFocus = STATE.mode === 'FOCUS';
