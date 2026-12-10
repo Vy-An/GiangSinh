@@ -540,6 +540,167 @@
             .bear-photo-card { padding: 8px 8px 26px; }
             .bear-photo-caption { font-size: 10px; bottom: 6px; }
         }
+
+        /* ============================================
+           MÀN HÌNH KHÓA MẬT KHẨU GIÁNG SINH
+           ============================================ */
+        #password-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 25%, #162a42 0%, #091322 55%, #040812 100%);
+            touch-action: auto;
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+        #password-gate.unlocking {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+        #gate-snow-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .gate-card {
+            position: relative;
+            z-index: 2;
+            width: min(390px, 92vw);
+            padding: 34px 26px 28px;
+            border-radius: 22px;
+            background: rgba(12, 22, 38, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(212, 175, 55, 0.16);
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .gate-card.shake {
+            animation: gateShake 0.42s ease-in-out;
+        }
+        @keyframes gateShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(9px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(5px); }
+        }
+        .gate-bear-badge {
+            width: 78px;
+            height: 70px;
+            margin: 0 auto 6px;
+            display: block;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+            animation: gateBearFloat 3s ease-in-out infinite;
+        }
+        @keyframes gateBearFloat {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .gate-title {
+            font-family: 'Noto Serif', Georgia, serif;
+            color: #fceabb;
+            font-size: clamp(22px, 5vw, 28px);
+            margin: 8px 0 8px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-shadow: 0 0 18px rgba(252, 234, 187, 0.35);
+        }
+        .gate-subtitle {
+            color: rgba(255, 238, 200, 0.78);
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0 0 22px;
+            font-family: 'Noto Serif', Georgia, serif;
+        }
+        .gate-form {
+            display: flex;
+            flex-direction: column;
+        }
+        .gate-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        #gate-password-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 44px 13px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: rgba(5, 13, 26, 0.75);
+            color: #fff8e7;
+            font-size: 16px;
+            font-family: 'Noto Serif', Georgia, serif;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+            touch-action: auto;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        #gate-password-input::placeholder {
+            color: rgba(255, 238, 200, 0.42);
+        }
+        #gate-password-input:focus {
+            border-color: #ffd966;
+            box-shadow: 0 0 14px rgba(255, 217, 102, 0.3);
+        }
+        .gate-eye-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 225, 150, 0.8);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 6px;
+            position: absolute;
+            right: 8px;
+            line-height: 1;
+            touch-action: auto;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .gate-eye-btn:hover {
+            color: #ffe8a3;
+            transform: scale(1.1);
+        }
+        .gate-submit-btn {
+            margin-top: 14px;
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f6d365 0%, #d4af37 100%);
+            color: #1a1004;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Noto Serif', Georgia, serif;
+            touch-action: auto;
+        }
+        .gate-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 28px rgba(212, 175, 55, 0.45);
+        }
+        .gate-submit-btn:active {
+            transform: translateY(1px);
+        }
+        .gate-error {
+            min-height: 22px;
+            margin-top: 12px;
+            font-size: 13.5px;
+            color: #ff9eb5;
+            font-family: 'Noto Serif', Georgia, serif;
+        }
     </style>
     
     <style>
@@ -557,6 +718,39 @@
     </script>
 </head>
 <body>
+
+    <div id="password-gate">
+        <canvas id="gate-snow-canvas"></canvas>
+        <div class="gate-card" id="gate-card">
+            <svg class="gate-bear-badge" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="42" cy="36" r="20" fill="#8b5a3c" stroke="#5e3a24" stroke-width="2.5"/>
+                <circle cx="43" cy="37" r="10.5" fill="#e8c39e"/>
+                <circle cx="118" cy="36" r="20" fill="#8b5a3c" stroke="#5e3a24" stroke-width="2.5"/>
+                <circle cx="117" cy="37" r="10.5" fill="#e8c39e"/>
+                <ellipse cx="80" cy="72" rx="50" ry="43" fill="#9a6443" stroke="#5e3a24" stroke-width="2.5"/>
+                <ellipse cx="44" cy="80" rx="9" ry="5.5" fill="#ff9eb5" opacity="0.75"/>
+                <ellipse cx="116" cy="80" rx="9" ry="5.5" fill="#ff9eb5" opacity="0.75"/>
+                <circle cx="60" cy="67" r="6" fill="#23140c"/>
+                <circle cx="58" cy="65" r="2.2" fill="#ffffff"/>
+                <circle cx="100" cy="67" r="6" fill="#23140c"/>
+                <circle cx="98" cy="65" r="2.2" fill="#ffffff"/>
+                <ellipse cx="80" cy="82" rx="18" ry="13" fill="#f6dcc0"/>
+                <ellipse cx="80" cy="77" rx="6.5" ry="4.5" fill="#3b2214"/>
+                <path d="M72 85 Q76 90 80 85 Q84 90 88 85" fill="none" stroke="#3b2214" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M46 105 Q80 116 114 105 Q116 114 108 118 Q80 126 52 118 Q44 114 46 105 Z" fill="#c92a3e" stroke="#801624" stroke-width="2"/>
+            </svg>
+            <h2 class="gate-title">Món Quà Giáng Sinh</h2>
+            <p class="gate-subtitle">Nhập mật khẩu bí mật để mở cây thông Noel nhé ✨</p>
+            <form class="gate-form" id="gate-form" novalidate>
+                <div class="gate-input-wrap">
+                    <input type="password" id="gate-password-input" placeholder="Nhập mật khẩu..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+                    <button type="button" id="gate-toggle-vis" class="gate-eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/Ẩn mật khẩu">👁</button>
+                </div>
+                <button type="submit" class="gate-submit-btn">🎁 Mở Quà Giáng Sinh</button>
+                <div id="gate-error" class="gate-error" role="alert"></div>
+            </form>
+        </div>
+    </div>
 
     <div id="loader">
         <div class="spinner"></div>
@@ -2115,8 +2309,118 @@
             composer.render();
         }
 
-        // Khởi chạy ứng dụng
-        init();
+        // Khởi chạy màn hình khóa mật khẩu trước khi vào Cây Thông Noel
+        function setupPasswordGate() {
+            const gate = document.getElementById('password-gate');
+            const card = document.getElementById('gate-card');
+            const form = document.getElementById('gate-form');
+            const input = document.getElementById('gate-password-input');
+            const toggleVis = document.getElementById('gate-toggle-vis');
+            const errorEl = document.getElementById('gate-error');
+            const snowCanvas = document.getElementById('gate-snow-canvas');
+
+            if (!gate || !form || !input) {
+                init();
+                return;
+            }
+
+            const SECRET_PASSWORD = 'gấu nhỏ hay giận'.normalize('NFC');
+            const normalizePassword = (value) =>
+                (value || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+
+            let unlocked = false;
+            let snowRafId = 0;
+
+            const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+            const flakes = Array.from({ length: 75 }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: 1.2 + Math.random() * 2.4,
+                vy: 0.45 + Math.random() * 1.0,
+                vx: (Math.random() - 0.5) * 0.4,
+                alpha: 0.35 + Math.random() * 0.55
+            }));
+
+            function resizeGateSnow() {
+                if (!snowCanvas) return;
+                snowCanvas.width = window.innerWidth;
+                snowCanvas.height = window.innerHeight;
+            }
+
+            function renderGateSnow() {
+                if (unlocked || !snowCtx || !snowCanvas) return;
+                const w = snowCanvas.width;
+                const h = snowCanvas.height;
+                snowCtx.clearRect(0, 0, w, h);
+
+                for (const f of flakes) {
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > h + 6) {
+                        f.y = -6;
+                        f.x = Math.random() * w;
+                    }
+                    if (f.x < -6) f.x = w + 6;
+                    if (f.x > w + 6) f.x = -6;
+
+                    snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+                    snowCtx.beginPath();
+                    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    snowCtx.fill();
+                }
+
+                snowRafId = requestAnimationFrame(renderGateSnow);
+            }
+
+            if (snowCtx) {
+                resizeGateSnow();
+                window.addEventListener('resize', resizeGateSnow);
+                renderGateSnow();
+            }
+
+            if (toggleVis) {
+                toggleVis.addEventListener('click', () => {
+                    const showing = input.type === 'text';
+                    input.type = showing ? 'password' : 'text';
+                    toggleVis.textContent = showing ? '👁' : '🙈';
+                    input.focus();
+                });
+            }
+
+            input.addEventListener('input', () => {
+                if (errorEl) errorEl.textContent = '';
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (unlocked) return;
+
+                if (normalizePassword(input.value) === SECRET_PASSWORD) {
+                    unlocked = true;
+                    if (errorEl) errorEl.textContent = '';
+                    if (snowRafId) cancelAnimationFrame(snowRafId);
+                    window.removeEventListener('resize', resizeGateSnow);
+                    gate.classList.add('unlocking');
+                    init();
+                    setTimeout(() => {
+                        gate.remove();
+                    }, 650);
+                } else {
+                    if (errorEl) errorEl.textContent = 'Chưa đúng rồi nè, thử lại nha 🧸';
+                    if (card) {
+                        card.classList.remove('shake');
+                        void card.offsetWidth;
+                        card.classList.add('shake');
+                    }
+                    input.focus();
+                    input.select();
+                }
+            });
+
+            setTimeout(() => input.focus(), 100);
+        }
+
+        setupPasswordGate();
     </script>
 </body>
 
