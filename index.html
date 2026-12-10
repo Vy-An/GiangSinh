@@ -410,8 +410,8 @@
 
         #bear-photo-img {
             display: block;
-            max-width: min(300px, 68vw);
-            max-height: min(340px, 42vh);
+            max-width: min(320px, 65vw);
+            max-height: min(380px, 46dvh);
             width: auto;
             height: auto;
             object-fit: contain;
@@ -533,12 +533,135 @@
             96% { transform: scaleY(0.1); }
         }
 
-        @media (max-width: 600px) {
-            .bear-carrier { bottom: 86px; }
-            .bear-svg { width: 126px; height: 118px; margin-top: -22px; }
-            #bear-photo-img { max-width: 72vw; max-height: 36vh; }
-            .bear-photo-card { padding: 8px 8px 26px; }
-            .bear-photo-caption { font-size: 10px; bottom: 6px; }
+        @media (max-width: 767px) {
+            #ui-layer {
+                padding-top: max(14px, env(safe-area-inset-top));
+            }
+            h1 {
+                font-size: clamp(20px, 6.2vw, 32px);
+                letter-spacing: 3px;
+                line-height: 1.2;
+            }
+            .controls-wrapper {
+                top: calc(max(14px, env(safe-area-inset-top)) + 40px);
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: calc(100% - 20px);
+                align-items: center;
+                gap: 6px;
+            }
+            .btn-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+            }
+            .control-btn {
+                min-width: auto;
+                padding: 7px 11px;
+                font-size: 9.5px;
+                letter-spacing: 0.6px;
+                border-radius: 999px;
+            }
+            .hint-text {
+                text-align: center;
+                max-width: 92vw;
+                font-size: 8.5px;
+                margin-top: 2px;
+            }
+            #mode-bar {
+                bottom: calc(22px + env(safe-area-inset-bottom));
+                gap: 10px;
+            }
+            .mode-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 18px;
+            }
+            #debug-info {
+                bottom: calc(4px + env(safe-area-inset-bottom));
+                left: 0;
+                font-size: 9px;
+            }
+            #webcam-wrapper {
+                width: 84px;
+                height: 64px;
+                bottom: calc(78px + env(safe-area-inset-bottom));
+                left: 10px;
+            }
+            #camera-permission-banner {
+                width: calc(100% - 24px);
+                max-width: none;
+                padding: 14px 16px;
+                bottom: calc(80px + env(safe-area-inset-bottom));
+                gap: 10px;
+                box-sizing: border-box;
+            }
+            .camera-icon {
+                font-size: 24px;
+            }
+            .camera-message {
+                font-size: 12px;
+            }
+            .camera-message strong {
+                font-size: 13px;
+                margin-bottom: 3px;
+            }
+            .camera-btn {
+                padding: 8px 14px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+            .bear-carrier {
+                bottom: calc(78px + env(safe-area-inset-bottom));
+            }
+            .bear-svg {
+                width: 112px;
+                height: 104px;
+                margin-top: -20px;
+            }
+            .bear-photo-card {
+                padding: 8px 8px 25px;
+                border-radius: 12px;
+            }
+            #bear-photo-img {
+                max-width: min(240px, 68vw);
+                max-height: min(300px, 38dvh);
+            }
+            .bear-photo-caption {
+                font-size: 10px;
+                bottom: 6px;
+            }
+            .bear-hugging-paws {
+                width: calc(100% + 18px);
+                height: 34px;
+            }
+            .bear-hugging-paws svg {
+                width: 34px;
+                height: 28px;
+            }
+        }
+
+        @media (max-height: 560px) {
+            .bear-carrier {
+                bottom: 64px;
+            }
+            #bear-photo-img {
+                max-height: 36dvh;
+                max-width: 55vw;
+            }
+            .bear-svg {
+                width: 88px;
+                height: 82px;
+                margin-top: -16px;
+            }
+            .controls-wrapper {
+                top: 48px;
+            }
+            .hint-text {
+                display: none;
+            }
         }
 
         /* ============================================
@@ -1431,6 +1554,36 @@
         // ============================================
         // KHỞI TẠO THREE.JS - Tạo scene, camera, renderer
         // ============================================
+        function updateResponsiveCamera() {
+            if (!camera) return;
+            const aspect = window.innerWidth / window.innerHeight;
+            camera.aspect = aspect;
+            const isPortraitMobile = aspect < 0.85;
+            camera.position.z = isPortraitMobile
+                ? Math.min(72, Math.max(CONFIG.camera.z, 36 / Math.max(aspect, 0.45)))
+                : CONFIG.camera.z;
+            camera.position.y = isPortraitMobile ? 1.5 : 2;
+            camera.updateProjectionMatrix();
+        }
+
+        function getResponsiveFocusPose(mesh) {
+            const focusDist = 15;
+            const focusZ = camera.position.z - focusDist;
+            const vHeight = 2 * focusDist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            const vWidth = vHeight * camera.aspect;
+            const frameW = (mesh && mesh.userData && mesh.userData.frameW) ? mesh.userData.frameW : 1.4;
+            const frameH = (mesh && mesh.userData && mesh.userData.frameH) ? mesh.userData.frameH : 1.4;
+            const isMobile = window.innerWidth < 768;
+            const maxW = vWidth * (isMobile ? 0.78 : 0.62);
+            const maxH = vHeight * (isMobile ? 0.48 : 0.68);
+            const scale = Math.min(4.5, maxW / frameW, maxH / frameH);
+            const targetY = isMobile ? 1.0 : 2.0;
+            return {
+                scale,
+                worldPos: new THREE.Vector3(0, targetY, focusZ)
+            };
+        }
+
         function initThree() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
@@ -1438,7 +1591,8 @@
             scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.015);
 
             camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 2, CONFIG.camera.z); 
+            camera.position.set(0, 2, CONFIG.camera.z);
+            updateResponsiveCamera();
 
             renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1573,17 +1727,19 @@
             }
             update(dt, mode, focusTargetMesh) {
                 const keepTreeInFocus = (mode === 'FOCUS' && STATE.fingerHeart.keepTree);
+                const isFocusedTarget = (mode === 'FOCUS' && this.mesh === focusTargetMesh);
+                const focusPose = isFocusedTarget ? getResponsiveFocusPose(this.mesh) : null;
                 let target = (mode === 'SCATTER') ? this.posScatter : this.posTree;
                 if (mode === 'FOCUS') {
-                    if (this.mesh === focusTargetMesh) {
-                        const desiredWorldPos = new THREE.Vector3(0, 2, 35);
+                    if (isFocusedTarget) {
+                        const desiredWorldPos = focusPose.worldPos;
                         const invMatrix = new THREE.Matrix4().copy(mainGroup.matrixWorld).invert();
                         target = desiredWorldPos.applyMatrix4(invMatrix);
                     } else {
                         target = keepTreeInFocus ? this.posTree : this.posScatter;
                     }
                 }
-                const lerpSpeed = (mode === 'FOCUS' && this.mesh === focusTargetMesh) ? 5.0 : 2.0; 
+                const lerpSpeed = isFocusedTarget ? 5.0 : 2.0; 
                 this.mesh.position.lerp(target, lerpSpeed * dt);
 
                 // Logic xoay dựa trên chế độ
@@ -1591,7 +1747,7 @@
                     this.mesh.rotation.x += this.spinSpeed.x * dt;
                     this.mesh.rotation.y += this.spinSpeed.y * dt;
                     this.mesh.rotation.z += this.spinSpeed.z * dt; 
-                } else if (mode === 'TREE' || (keepTreeInFocus && this.mesh !== focusTargetMesh)) {
+                } else if (mode === 'TREE' || (keepTreeInFocus && !isFocusedTarget)) {
                     if (this.type === 'PHOTO') {
                         this.mesh.lookAt(0, this.mesh.position.y, 0);
                         this.mesh.rotateY(Math.PI);
@@ -1601,7 +1757,7 @@
                         this.mesh.rotation.y += 0.5 * dt; 
                     }
                 }
-                if (mode === 'FOCUS' && this.mesh === focusTargetMesh) this.mesh.lookAt(camera.position); 
+                if (isFocusedTarget) this.mesh.lookAt(camera.position); 
 
                 let s = this.baseScale;
                 if (this.isDust) {
@@ -1609,7 +1765,7 @@
                     if (mode === 'TREE' || keepTreeInFocus) s = 0; 
                 } else if (mode === 'SCATTER' && this.type === 'PHOTO') s = this.baseScale * 2.5; 
                 else if (mode === 'FOCUS') {
-                    if (this.mesh === focusTargetMesh) s = 4.5;
+                    if (isFocusedTarget) s = focusPose.scale;
                     else s = keepTreeInFocus ? this.baseScale : this.baseScale * 0.8; 
                 }
                 this.mesh.scale.lerp(new THREE.Vector3(s,s,s), 4*dt);
@@ -1710,6 +1866,7 @@
             const group = new THREE.Group();
             group.add(frame); group.add(photo);
             frame.scale.set(width/1.2, height/1.2, 1);
+            group.userData = { frameW: (width / 1.2) * 1.4, frameH: (height / 1.2) * 1.4 };
             const s = 0.8; group.scale.set(s,s,s);
             photoMeshGroup.add(group);
             particleSystem.push(new Particle(group, 'PHOTO', false));
@@ -2229,8 +2386,7 @@
         // ============================================
         function setupEvents() {
             window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
+                updateResponsiveCamera();
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 composer.setSize(window.innerWidth, window.innerHeight);
                 resizeHeartsCanvas();
